@@ -8,7 +8,7 @@ Single source of truth for the **Dates Diff** Android app. Read this file before
 
 - **App Name:** Dates Diff (`com.datediff.calculator`)
 - **Repository:** `https://github.com/imranmahsud/Age-Diff-Calc.git` (branch `main`)
-- **Version:** `1.0.0` (`versionCode 1`)
+- **Version:** `1.1.0` (`versionCode 2`)
 - **SDK Levels:** `minSdk 26` (Android 8.0), `targetSdk 34` (Android 14), `compileSdk 34`
 - **Tech Stack:**
   - Kotlin `2.0.21`, JVM target `17`
@@ -73,8 +73,10 @@ Top bar renders `CenterAlignedTopAppBar("Dates Diff")` followed by a `SingleChoi
   - 17 JUnit 4 unit tests:
     - 12 tests for Date Diff: multi-year diff, leap year 4-year span, leap day to non-leap Feb 28, leap day to Mar 1, end-of-month (Jan->Feb, Mar->Apr), same date, reversed range, invalid dates, incomplete inputs, zero-padded formatting, UTC millis round-trip.
     - 5 tests for Add to Date: leap-crossing addition, partial duration fields defaulting to 0, leap day & EOM clamping, zero duration, year `> 9999` returning `null`.
+- `releases/DatesDiff-v1.1.0.apk`
+  - Current `v1.1.0` APK including `Date Diff` and `Add to Date` tabs.
 - `releases/DatesDiff-v1.0.0.apk`
-  - Prebuilt v1.0.0 APK (predates the uncommitted `Add to Date` tab).
+  - Initial `v1.0.0` APK (`Date Diff` tab only).
 
 ---
 
@@ -89,13 +91,16 @@ Top bar renders `CenterAlignedTopAppBar("Dates Diff")` followed by a `SingleChoi
 
 ## 5. Working Tree & Release Status
 
-- **Committed Baseline:** `main` is synced with `origin/main`, including the `Date Diff` and `Add to Date` tabs, 17 JUnit 4 unit tests, `PROJECT_STATE.md`, `AGENTS.md`, and `CLAUDE.md`.
-- **Release Artifacts:** `README.md` and `releases/DatesDiff-v1.0.0.apk` still reflect `v1.0.0` (`Date Diff` only) and have not yet been updated for `Add to Date`.
+- **Committed Baseline:** `v1.1.0` (`versionCode 2`) on `main` synced with `origin/main`, including `Date Diff` and `Add to Date` tabs, 17 JUnit 4 unit tests, updated `README.md`, `releases/DatesDiff-v1.1.0.apk`, `PROJECT_STATE.md`, `AGENTS.md`, and `CLAUDE.md`.
+- **Archived Release:** `releases/DatesDiff-v1.0.0.apk` remains in `releases/` for `v1.0.0`.
 
 ---
 
 ## 6. Change Log
 
+- **2026-12-26 — Released `v1.1.0` (`versionCode 2`) with `Add to Date` APK & updated `README.md`**
+  - Bumped `versionCode` to `2` and `versionName` to `"1.1.0"` in `app/build.gradle.kts`, verified `.\gradlew.bat testDebugUnitTest assembleDebug` (17 unit tests passed, debug APK built), copied `releases/DatesDiff-v1.1.0.apk`, updated `README.md`, and committed/pushed to `origin/main`.
+  - Files touched: `app/build.gradle.kts`, `README.md`, `releases/DatesDiff-v1.1.0.apk`, `PROJECT_STATE.md`.
 - **2026-12-26 — Verified tests/build and committed `Add to Date` + handoff docs to `origin/main`**
   - Verified `.\gradlew.bat testDebugUnitTest assembleDebug` (all 17 unit tests passed, debug APK built) and committed `Add to Date` tab, unit tests, `PROJECT_STATE.md`, `AGENTS.md`, and `CLAUDE.md` to `origin/main`.
   - Files touched: `DateDifferenceCalculator.kt`, `DateDifferenceScreen.kt`, `DateDifferenceCalculatorTest.kt`, `PROJECT_STATE.md`, `AGENTS.md`, `CLAUDE.md`.
