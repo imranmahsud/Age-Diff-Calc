@@ -99,3 +99,84 @@ fun localDateToUtcMillis(date: LocalDate): Long =
 
 fun utcMillisToLocalDate(millis: Long): LocalDate =
     Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+
+data class DurationInputFields(
+    val years: String = "",
+    val months: String = "",
+    val days: String = ""
+) {
+    fun isBlank(): Boolean = years.isBlank() && months.isBlank() && days.isBlank()
+}
+
+sealed class DurationParseResult {
+    data object Empty : DurationParseResult()
+    data class Valid(val years: Long, val months: Long, val days: Long) : DurationParseResult()
+    data class Invalid(val message: String) : DurationParseResult()
+}
+
+data class AddedDateResult(
+    val fromDate: LocalDate,
+    val resultDate: LocalDate,
+    val yearsAdded: Long,
+    val monthsAdded: Long,
+    val daysAdded: Long,
+    val totalDaysAdded: Long,
+    val totalWeeks: Long,
+    val remainingDaysAfterWeeks: Long
+)
+
+fun parseDurationFields(fields: DurationInputFields): DurationParseResult {
+    if (fields.isBlank()) {
+        return DurationParseResult.Empty
+    }
+
+    val years = parseNonNegativePart(fields.years, "Years")
+        ?: return DurationParseResult.Invalid("Years must be a non-negative number")
+    val months = parseNonNegativePart(fields.months, "Months")
+        ?: return DurationParseResult.Invalid("Months must be a non-negative number")
+    val days = parseNonNegativePart(fields.days, "Days")
+        ?: return DurationParseResult.Invalid("Days must be a non-negative number")
+
+    return DurationParseResult.Valid(years = years, months = months, days = days)
+}
+
+private fun parseNonNegativePart(raw: String, label: String): Long? {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return 0L
+    val value = trimmed.toLongOrNull() ?: return null
+    return if (value < 0L) null else value
+}
+
+fun calculateAddedDate(
+    fromDate: LocalDate,
+    years: Long,
+    months: Long,
+    days: Long
+): AddedDateResult? {
+    val resultDate = try {
+        fromDate.plusYears(years).plusMonths(months).plusDays(days)
+    } catch (_: DateTimeException) {
+        return null
+    } catch (_: ArithmeticException) {
+        return null
+    }
+
+    if (resultDate.year !in 1..9999) {
+        return null
+    }
+
+    val totalDaysAdded = ChronoUnit.DAYS.between(fromDate, resultDate)
+    val totalWeeks = totalDaysAdded / 7L
+    val remainingDaysAfterWeeks = totalDaysAdded % 7L
+
+    return AddedDateResult(
+        fromDate = fromDate,
+        resultDate = resultDate,
+        yearsAdded = years,
+        monthsAdded = months,
+        daysAdded = days,
+        totalDaysAdded = totalDaysAdded,
+        totalWeeks = totalWeeks,
+        remainingDaysAfterWeeks = remainingDaysAfterWeeks
+    )
+}

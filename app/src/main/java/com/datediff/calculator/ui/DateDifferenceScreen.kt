@@ -30,6 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -48,25 +51,42 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.datediff.calculator.AddedDateResult
 import com.datediff.calculator.DateDifference
 import com.datediff.calculator.DateInputFields
 import com.datediff.calculator.DateParseResult
+import com.datediff.calculator.DurationInputFields
+import com.datediff.calculator.DurationParseResult
+import com.datediff.calculator.calculateAddedDate
 import com.datediff.calculator.calculateDifference
 import com.datediff.calculator.localDateToUtcMillis
 import com.datediff.calculator.parseDateFields
+import com.datediff.calculator.parseDurationFields
 import com.datediff.calculator.utcMillisToLocalDate
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private enum class CalculatorTab(val label: String) {
+    DATE_DIFF("Date Diff"),
+    ADD_TO_DATE("Add to Date")
+}
+
 private enum class ActiveDateTarget {
     FROM,
-    TO
+    TO,
+    ADD_FROM
 }
 
 private val displayDateFormatter: DateTimeFormatter =
     DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", Locale.getDefault())
+
+private val fullDisplayDateFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.getDefault())
+
+private val numericDateFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("dd / MM / yyyy", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,13 +94,18 @@ fun DateDifferenceScreen() {
     val today = remember { LocalDate.now() }
     val todayFields = remember(today) { DateInputFields.fromLocalDate(today) }
 
+    var selectedTab by remember { mutableStateOf(CalculatorTab.DATE_DIFF) }
+
     var fromFields by remember { mutableStateOf(DateInputFields()) }
     var toFields by remember { mutableStateOf(todayFields) }
+
+    var addFromFields by remember { mutableStateOf(todayFields) }
+    var durationFields by remember { mutableStateOf(DurationInputFields()) }
+
     var pickerTarget by remember { mutableStateOf<ActiveDateTarget?>(null) }
 
     val fromParse = remember(fromFields) { parseDateFields(fromFields) }
     val toParse = remember(toFields) { parseDateFields(toFields) }
-
     val difference = remember(fromParse, toParse) {
         if (fromParse is DateParseResult.Valid && toParse is DateParseResult.Valid) {
             calculateDifference(fromParse.date, toParse.date)
@@ -88,6 +113,24 @@ fun DateDifferenceScreen() {
             null
         }
     }
+
+    val addFromParse = remember(addFromFields) { parseDateFields(addFromFields) }
+    val durationParse = remember(durationFields) { parseDurationFields(durationFields) }
+    val addedDateCalculation = remember(addFromParse, durationParse) {
+        if (addFromParse is DateParseResult.Valid && durationParse is DurationParseResult.Valid) {
+            val calculated = calculateAddedDate(
+                fromDate = addFromParse.date,
+                years = durationParse.years,
+                months = durationParse.months,
+                days = durationParse.days
+            )
+            calculated to (calculated == null)
+        } else {
+            null to false
+        }
+    }
+    val addedResult = addedDateCalculation.first
+    val isAddedDateOutOfRange = addedDateCalculation.second
 
     Scaffold(
         topBar = {
@@ -101,66 +144,133 @@ fun DateDifferenceScreen() {
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            DateInputCard(
-                label = "From Date",
-                fields = fromFields,
-                parseResult = fromParse,
-                actionLabel = if (!fromFields.isBlank()) "Clear" else null,
-                onActionClick = { fromFields = DateInputFields() },
-                onFieldsChange = { fromFields = it },
-                onCalendarClick = { pickerTarget = ActiveDateTarget.FROM }
-            )
-
-            DateInputCard(
-                label = "To Date",
-                fields = toFields,
-                parseResult = toParse,
-                actionLabel = if (toFields != todayFields) "Today" else null,
-                onActionClick = { toFields = todayFields },
-                onFieldsChange = { toFields = it },
-                onCalendarClick = { pickerTarget = ActiveDateTarget.TO }
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            val tabs = CalculatorTab.entries
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
             ) {
-                OutlinedButton(
-                    onClick = {
-                        fromFields = DateInputFields()
-                        toFields = todayFields
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Reset")
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        val temp = fromFields
-                        fromFields = toFields
-                        toFields = temp
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SwapVert,
-                        contentDescription = null
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Swap")
+                tabs.forEachIndexed { index, tab ->
+                    SegmentedButton(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = tabs.size
+                        )
+                    ) {
+                        Text(tab.label)
+                    }
                 }
             }
 
-            if (difference != null) {
-                ResultCard(difference = difference)
+            when (selectedTab) {
+                CalculatorTab.DATE_DIFF -> {
+                    DateInputCard(
+                        label = "From Date",
+                        fields = fromFields,
+                        parseResult = fromParse,
+                        actionLabel = if (!fromFields.isBlank()) "Clear" else null,
+                        onActionClick = { fromFields = DateInputFields() },
+                        onFieldsChange = { fromFields = it },
+                        onCalendarClick = { pickerTarget = ActiveDateTarget.FROM }
+                    )
+
+                    DateInputCard(
+                        label = "To Date",
+                        fields = toFields,
+                        parseResult = toParse,
+                        actionLabel = if (toFields != todayFields) "Today" else null,
+                        onActionClick = { toFields = todayFields },
+                        onFieldsChange = { toFields = it },
+                        onCalendarClick = { pickerTarget = ActiveDateTarget.TO }
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                fromFields = DateInputFields()
+                                toFields = todayFields
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Reset")
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val temp = fromFields
+                                fromFields = toFields
+                                toFields = temp
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.SwapVert,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Swap")
+                        }
+                    }
+
+                    if (difference != null) {
+                        ResultCard(difference = difference)
+                    }
+                }
+
+                CalculatorTab.ADD_TO_DATE -> {
+                    DateInputCard(
+                        label = "From Date",
+                        fields = addFromFields,
+                        parseResult = addFromParse,
+                        actionLabel = if (addFromFields != todayFields) "Today" else null,
+                        onActionClick = { addFromFields = todayFields },
+                        onFieldsChange = { addFromFields = it },
+                        onCalendarClick = { pickerTarget = ActiveDateTarget.ADD_FROM }
+                    )
+
+                    DurationInputCard(
+                        fields = durationFields,
+                        parseResult = durationParse,
+                        isOutOfRange = isAddedDateOutOfRange,
+                        onClearClick = { durationFields = DurationInputFields() },
+                        onFieldsChange = { durationFields = it }
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                addFromFields = todayFields
+                                durationFields = DurationInputFields()
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Reset")
+                        }
+                    }
+
+                    if (addedResult != null) {
+                        AddedDateResultCard(result = addedResult)
+                    }
+                }
             }
         }
     }
@@ -170,6 +280,7 @@ fun DateDifferenceScreen() {
         val initialDate = when (currentTarget) {
             ActiveDateTarget.FROM -> (fromParse as? DateParseResult.Valid)?.date ?: today
             ActiveDateTarget.TO -> (toParse as? DateParseResult.Valid)?.date ?: today
+            ActiveDateTarget.ADD_FROM -> (addFromParse as? DateParseResult.Valid)?.date ?: today
         }
         val datePickerState = rememberDatePickerState(
             initialSelectedDateMillis = localDateToUtcMillis(initialDate)
@@ -188,6 +299,7 @@ fun DateDifferenceScreen() {
                             when (currentTarget) {
                                 ActiveDateTarget.FROM -> fromFields = selectedFields
                                 ActiveDateTarget.TO -> toFields = selectedFields
+                                ActiveDateTarget.ADD_FROM -> addFromFields = selectedFields
                             }
                         }
                         pickerTarget = null
@@ -393,6 +505,163 @@ private fun DateInputCard(
 }
 
 @Composable
+private fun DurationInputCard(
+    fields: DurationInputFields,
+    parseResult: DurationParseResult,
+    isOutOfRange: Boolean,
+    onClearClick: () -> Unit,
+    onFieldsChange: (DurationInputFields) -> Unit
+) {
+    val monthsFocus = remember { FocusRequester() }
+    val daysFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val isError = parseResult is DurationParseResult.Invalid || isOutOfRange
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Add Duration",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Y / M / D",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (!fields.isBlank()) {
+                    TextButton(
+                        onClick = onClearClick,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text("Clear")
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = fields.years,
+                    onValueChange = { raw ->
+                        val filtered = raw.filter { it.isDigit() }.take(4)
+                        onFieldsChange(fields.copy(years = filtered))
+                    },
+                    modifier = Modifier.weight(1f),
+                    label = { Text("Years") },
+                    placeholder = { Text("0") },
+                    singleLine = true,
+                    isError = isError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { monthsFocus.requestFocus() }
+                    )
+                )
+
+                OutlinedTextField(
+                    value = fields.months,
+                    onValueChange = { raw ->
+                        val filtered = raw.filter { it.isDigit() }.take(4)
+                        onFieldsChange(fields.copy(months = filtered))
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(monthsFocus),
+                    label = { Text("Months") },
+                    placeholder = { Text("0") },
+                    singleLine = true,
+                    isError = isError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { daysFocus.requestFocus() }
+                    )
+                )
+
+                OutlinedTextField(
+                    value = fields.days,
+                    onValueChange = { raw ->
+                        val filtered = raw.filter { it.isDigit() }.take(5)
+                        onFieldsChange(fields.copy(days = filtered))
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(daysFocus),
+                    label = { Text("Days") },
+                    placeholder = { Text("0") },
+                    singleLine = true,
+                    isError = isError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { focusManager.clearFocus() }
+                    )
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(18.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                when {
+                    parseResult is DurationParseResult.Invalid -> {
+                        Text(
+                            text = parseResult.message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1
+                        )
+                    }
+                    isOutOfRange -> {
+                        Text(
+                            text = "Resulting year exceeds 9999",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ResultCard(difference: DateDifference) {
     val numberFormat = remember { NumberFormat.getIntegerInstance() }
 
@@ -472,6 +741,78 @@ private fun ResultCard(difference: DateDifference) {
                     label = "Total Months & Days",
                     value = "${numberFormat.format(difference.totalMonths)} ${pluralize(difference.totalMonths, "month", "months")}, " +
                         "${difference.remainingDaysAfterMonths} ${pluralize(difference.remainingDaysAfterMonths.toLong(), "day", "days")}"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddedDateResultCard(result: AddedDateResult) {
+    val numberFormat = remember { NumberFormat.getIntegerInstance() }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Result Date",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = result.resultDate.format(numericDateFormatter),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFeatureSettings = "tnum"
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = result.resultDate.format(fullDisplayDateFormatter),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BreakdownRow(
+                    label = "Total Days Added",
+                    value = "${numberFormat.format(result.totalDaysAdded)} ${pluralize(result.totalDaysAdded, "day", "days")}"
+                )
+                BreakdownRow(
+                    label = "Weeks & Days",
+                    value = "${numberFormat.format(result.totalWeeks)} ${pluralize(result.totalWeeks, "week", "weeks")}, " +
+                        "${result.remainingDaysAfterWeeks} ${pluralize(result.remainingDaysAfterWeeks, "day", "days")}"
                 )
             }
         }

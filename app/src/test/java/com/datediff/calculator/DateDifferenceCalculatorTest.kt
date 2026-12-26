@@ -2,6 +2,7 @@ package com.datediff.calculator
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -143,5 +144,63 @@ class DateDifferenceCalculatorTest {
         val date = LocalDate.of(2026, 12, 25)
         val millis = localDateToUtcMillis(date)
         assertEquals(date, utcMillisToLocalDate(millis))
+    }
+
+    @Test
+    fun `add years months and days crosses leap year accurately`() {
+        val from = LocalDate.of(2026, 12, 25)
+        val result = calculateAddedDate(from, years = 1L, months = 2L, days = 10L)!!
+
+        assertEquals(LocalDate.of(2028, 3, 6), result.resultDate)
+        assertEquals(437L, result.totalDaysAdded)
+        assertEquals(62L, result.totalWeeks)
+        assertEquals(3L, result.remainingDaysAfterWeeks)
+    }
+
+    @Test
+    fun `partial duration fields default blank parts to zero`() {
+        assertEquals(DurationParseResult.Empty, parseDurationFields(DurationInputFields()))
+
+        val daysOnly = parseDurationFields(DurationInputFields(days = "45"))
+        assertEquals(DurationParseResult.Valid(0L, 0L, 45L), daysOnly)
+
+        val monthsOnly = parseDurationFields(DurationInputFields(months = "18"))
+        assertEquals(DurationParseResult.Valid(0L, 18L, 0L), monthsOnly)
+    }
+
+    @Test
+    fun `add duration clamps leap day and end of month properly`() {
+        val leap = LocalDate.of(2020, 2, 29)
+        assertEquals(
+            LocalDate.of(2021, 2, 28),
+            calculateAddedDate(leap, 1L, 0L, 0L)!!.resultDate
+        )
+        assertEquals(
+            LocalDate.of(2024, 2, 29),
+            calculateAddedDate(leap, 4L, 0L, 0L)!!.resultDate
+        )
+
+        val janEnd = LocalDate.of(2024, 1, 31)
+        assertEquals(
+            LocalDate.of(2024, 2, 29),
+            calculateAddedDate(janEnd, 0L, 1L, 0L)!!.resultDate
+        )
+    }
+
+    @Test
+    fun `zero duration returns same date with zero days added`() {
+        val from = LocalDate.of(2026, 12, 25)
+        val result = calculateAddedDate(from, 0L, 0L, 0L)!!
+
+        assertEquals(from, result.resultDate)
+        assertEquals(0L, result.totalDaysAdded)
+        assertEquals(0L, result.totalWeeks)
+        assertEquals(0L, result.remainingDaysAfterWeeks)
+    }
+
+    @Test
+    fun `adding duration past year 9999 returns null`() {
+        val from = LocalDate.of(9995, 1, 1)
+        assertNull(calculateAddedDate(from, years = 10L, months = 0L, days = 0L))
     }
 }
