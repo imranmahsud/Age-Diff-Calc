@@ -1,6 +1,6 @@
 # Dates Diff
 
-**Version:** `1.1.0` (`versionCode 2`)  
+**Version:** `1.2.0` (`versionCode 3`)  
 **Package:** `com.datediff.calculator`  
 **Minimum Android:** Android 8.0 (API 26)  
 **Target SDK:** Android 14 (API 34)
@@ -27,17 +27,17 @@ A native Android app built with Kotlin, Jetpack Compose, and Material 3 that cal
 
 ## Download & Install
 
-Prebuilt APK for version `1.1.0`:
+Prebuilt APK for version `1.2.0`:
 
-- [`releases/DatesDiff-v1.1.0.apk`](releases/DatesDiff-v1.1.0.apk)
+- [`releases/DatesDiff-v1.2.0.apk`](releases/DatesDiff-v1.2.0.apk)
 
 Install via ADB:
 
 ```bash
-adb install -r releases/DatesDiff-v1.1.0.apk
+adb install -r releases/DatesDiff-v1.2.0.apk
 ```
 
-Or download `DatesDiff-v1.1.0.apk` directly on your Android device (Android 8.0+) and install it.
+Or download `DatesDiff-v1.2.0.apk` directly on your Android device (Android 8.0+) and install it.
 
 ## Build from Source
 
@@ -85,7 +85,8 @@ The compiled APK is output to `app/build/outputs/apk/debug/app-debug.apk`.
 │               └── DateDifferenceCalculatorTest.kt # 17 unit tests (Date Diff, Add to Date, leap years, EOM, validation, UTC)
 ├── releases/
 │   ├── DatesDiff-v1.0.0.apk
-│   └── DatesDiff-v1.1.0.apk
+│   ├── DatesDiff-v1.1.0.apk
+│   └── DatesDiff-v1.2.0.apk
 ├── build.gradle.kts
 ├── gradle.properties
 └── settings.gradle.kts
@@ -100,6 +101,11 @@ The compiled APK is output to `app/build/outputs/apk/debug/app-debug.apk`.
 - **Testing:** JUnit 4
 
 ## Release Notes
+
+### v1.2.0
+- Redesigned adaptive launcher icon with layered dual-calendar cards, bidirectional diff badge, gradients, and a dedicated Android 13+ Material You monochrome icon (`ic_launcher_monochrome`).
+- Compacted date/duration input cards so the **Difference** card fits cleanly without bottom clipping.
+- Added automatic select-all on click/tap or focus for non-empty date and duration input boxes so new digits replace existing values immediately.
 
 ### v1.1.0
 - Added **Add to Date** tab with `Years`, `Months`, and `Days` duration inputs, leap-day/end-of-month clamping, and `Total Days Added` / `Weeks & Days` breakdown.

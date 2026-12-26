@@ -1,47 +1,147 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left calendar tile -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,39h22c1.66,0 3,1.34 3,3v24c0,1.66 -1.34,3 -3,3H24c-1.66,0 -3,-1.34 -3,-3V42c0,-1.66 1.34,-3 3,-3z" />
-    <!-- Left calendar header bar -->
-    <path
-        android:fillColor="#8AB4F8"
-        android:pathData="M24,39h22c1.66,0 3,1.34 3,3v6H21v-6c0,-1.66 1.34,-3 3,-3z" />
-    <!-- Left calendar binding rings -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,35h3v7h-3zM39,35h3v7h-3z" />
-    <!-- Left calendar date mark -->
-    <path
-        android:fillColor="#0B57D0"
-        android:pathData="M27,54h7v7h-7z" />
 
-    <!-- Right calendar tile -->
+    <!-- Back calendar shadow -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M62,39h22c1.66,0 3,1.34 3,3v24c0,1.66 -1.34,3 -3,3H62c-1.66,0 -3,-1.34 -3,-3V42c0,-1.66 1.34,-3 3,-3z" />
-    <!-- Right calendar header bar -->
-    <path
-        android:fillColor="#8AB4F8"
-        android:pathData="M62,39h22c1.66,0 3,1.34 3,3v6H59v-6c0,-1.66 1.34,-3 3,-3z" />
-    <!-- Right calendar binding rings -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M66,35h3v7h-3zM77,35h3v7h-3z" />
-    <!-- Right calendar date mark -->
-    <path
-        android:fillColor="#0B57D0"
-        android:pathData="M74,54h7v7h-7z" />
+        android:fillColor="#38061229"
+        android:pathData="M36.5,33 H57.5 A5,5 0 0 1 62.5,38 V59 A5,5 0 0 1 57.5,64 H36.5 A5,5 0 0 1 31.5,59 V38 A5,5 0 0 1 36.5,33 Z" />
 
-    <!-- Center bidirectional difference arrow -->
+    <!-- Back calendar body -->
+    <path android:pathData="M35,31 H56 A5,5 0 0 1 61,36 V57 A5,5 0 0 1 56,62 H35 A5,5 0 0 1 30,57 V36 A5,5 0 0 1 35,31 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="30"
+                android:endY="62"
+                android:startX="30"
+                android:startY="31"
+                android:type="linear">
+                <item
+                    android:color="#FFDBEAFE"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFBFDBFE"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Back calendar header -->
+    <path android:pathData="M35,31 H56 A5,5 0 0 1 61,36 V39 H30 V36 A5,5 0 0 1 35,31 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="61"
+                android:endY="39"
+                android:startX="30"
+                android:startY="31"
+                android:type="linear">
+                <item
+                    android:color="#FF2563EB"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF3B82F6"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Back calendar binding rings -->
     <path
-        android:fillColor="#0B57D0"
-        android:pathData="M43,53h22v10h-22z" />
+        android:fillColor="#FFEFF6FF"
+        android:pathData="M38.5,28 A1.5,1.5 0 0 1 40,29.5 V32.5 A1.5,1.5 0 0 1 38.5,34 A1.5,1.5 0 0 1 37,32.5 V29.5 A1.5,1.5 0 0 1 38.5,28 Z M52.5,28 A1.5,1.5 0 0 1 54,29.5 V32.5 A1.5,1.5 0 0 1 52.5,34 A1.5,1.5 0 0 1 51,32.5 V29.5 A1.5,1.5 0 0 1 52.5,28 Z" />
+
+    <!-- Back calendar subtle date marks -->
     <path
-        android:fillColor="#8AB4F8"
-        android:pathData="M44,58l6,-5v3h8v-3l6,5l-6,5v-3h-8v3z" />
+        android:fillColor="#662563EB"
+        android:pathData="M36,44 h2 a1,1 0 0 1 1,1 v2 a1,1 0 0 1 -1,1 h-2 a1,1 0 0 1 -1,-1 v-2 a1,1 0 0 1 1,-1 z M44.5,44 h2 a1,1 0 0 1 1,1 v2 a1,1 0 0 1 -1,1 h-2 a1,1 0 0 1 -1,-1 v-2 a1,1 0 0 1 1,-1 z M36,51 h2 a1,1 0 0 1 1,1 v2 a1,1 0 0 1 -1,1 h-2 a1,1 0 0 1 -1,-1 v-2 a1,1 0 0 1 1,-1 z" />
+
+    <!-- Front calendar drop shadow -->
+    <path
+        android:fillColor="#52061229"
+        android:pathData="M51,46 H73 A6,6 0 0 1 79,52 V72.5 A6,6 0 0 1 73,78.5 H51 A6,6 0 0 1 45,72.5 V52 A6,6 0 0 1 51,46 Z" />
+
+    <!-- Front calendar body -->
+    <path android:pathData="M51.5,44 H72.5 A5.5,5.5 0 0 1 78,49.5 V70.5 A5.5,5.5 0 0 1 72.5,76 H51.5 A5.5,5.5 0 0 1 46,70.5 V49.5 A5.5,5.5 0 0 1 51.5,44 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="46"
+                android:endY="76"
+                android:startX="46"
+                android:startY="44"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF1F5F9"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Front calendar header -->
+    <path android:pathData="M51.5,44 H72.5 A5.5,5.5 0 0 1 78,49.5 V52.5 H46 V49.5 A5.5,5.5 0 0 1 51.5,44 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="78"
+                android:endY="52.5"
+                android:startX="46"
+                android:startY="44"
+                android:type="linear">
+                <item
+                    android:color="#FF0284C7"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF38BDF8"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Front calendar binding rings -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M55,41 A1.5,1.5 0 0 1 56.5,42.5 V45.5 A1.5,1.5 0 0 1 55,47 A1.5,1.5 0 0 1 53.5,45.5 V42.5 A1.5,1.5 0 0 1 55,41 Z M69,41 A1.5,1.5 0 0 1 70.5,42.5 V45.5 A1.5,1.5 0 0 1 69,47 A1.5,1.5 0 0 1 67.5,45.5 V42.5 A1.5,1.5 0 0 1 69,41 Z" />
+
+    <!-- Front calendar date grid (5 muted dots) -->
+    <path
+        android:fillColor="#FFCBD5E1"
+        android:pathData="M52.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M61.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M70.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M52.2,65 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M61.2,65 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z" />
+
+    <!-- Front calendar highlighted date pill -->
+    <path
+        android:fillColor="#FF1D63D5"
+        android:pathData="M70.2,65 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z" />
+
+    <!-- Floating diff badge shadow -->
+    <path
+        android:fillColor="#55061229"
+        android:pathData="M39,59.7 A10.8,10.8 0 1 0 39,81.3 A10.8,10.8 0 1 0 39,59.7 Z" />
+
+    <!-- Floating diff badge circle -->
+    <path android:pathData="M39,58.5 A10.5,10.5 0 1 0 39,79.5 A10.5,10.5 0 1 0 39,58.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="49"
+                android:endY="79"
+                android:startX="29"
+                android:startY="59"
+                android:type="linear">
+                <item
+                    android:color="#FF22D3EE"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF2563EB"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bidirectional diff arrow inside badge -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32.5,69 L36.5,65.2 V67.7 H41.5 V65.2 L45.5,69 L41.5,72.8 V70.3 H36.5 V72.8 Z" />
 </vector>

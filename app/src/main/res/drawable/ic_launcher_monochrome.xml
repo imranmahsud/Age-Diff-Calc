@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back calendar silhouette (top-left, clipped cleanly from front card) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38.5,28 A1.5,1.5 0 0 1 40,29.5 V31 H51 V29.5 A1.5,1.5 0 0 1 52.5,28 A1.5,1.5 0 0 1 54,29.5 V31 H56 A5,5 0 0 1 61,36 V42 H49.5 A5.5,5.5 0 0 0 44,47.5 V56.8 A12.5,12.5 0 0 0 39,56.5 A12.5,12.5 0 0 0 30,60.3 V36 A5,5 0 0 1 35,31 H37 V29.5 A1.5,1.5 0 0 1 38.5,28 Z" />
+
+    <!-- Front calendar body with cutout date grid -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M55,41 A1.5,1.5 0 0 1 56.5,42.5 V44 H67.5 V42.5 A1.5,1.5 0 0 1 69,41 A1.5,1.5 0 0 1 70.5,42.5 V44 H72.5 A5.5,5.5 0 0 1 78,49.5 V70.5 A5.5,5.5 0 0 1 72.5,76 H51.5 A5.5,5.5 0 0 1 48.2,74.9 A12.5,12.5 0 0 0 51.5,69 A12.5,12.5 0 0 0 46,58.6 V49.5 A5.5,5.5 0 0 1 51.5,44 H53.5 V42.5 A1.5,1.5 0 0 1 55,41 Z M48.5,49 V52 H75.5 V49 Z M52.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M61.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M70.2,57 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M61.2,65 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z M70.2,65 h2.1 a1.2,1.2 0 0 1 1.2,1.2 v2.1 a1.2,1.2 0 0 1 -1.2,1.2 h-2.1 a1.2,1.2 0 0 1 -1.2,-1.2 v-2.1 a1.2,1.2 0 0 1 1.2,-1.2 z" />
+
+    <!-- Diff badge with cutout bidirectional arrow -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M39,58.5 A10.5,10.5 0 1 0 39,79.5 A10.5,10.5 0 1 0 39,58.5 Z M32.5,69 L36.5,65.2 V67.7 H41.5 V65.2 L45.5,69 L41.5,72.8 V70.3 H36.5 V72.8 Z" />
+</vector>

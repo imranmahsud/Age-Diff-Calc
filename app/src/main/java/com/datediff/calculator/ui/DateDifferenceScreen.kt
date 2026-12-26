@@ -1,5 +1,7 @@
 package com.datediff.calculator.ui
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,7 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -37,18 +40,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.datediff.calculator.AddedDateResult
@@ -143,8 +153,8 @@ fun DateDifferenceScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val tabs = CalculatorTab.entries
             SingleChoiceSegmentedButtonRow(
@@ -343,13 +353,13 @@ private fun DateInputCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .height(28.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -372,6 +382,7 @@ private fun DateInputCard(
                 if (actionLabel != null) {
                     TextButton(
                         onClick = onActionClick,
+                        modifier = Modifier.height(28.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) {
                         Text(actionLabel)
@@ -384,27 +395,23 @@ private fun DateInputCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                OutlinedTextField(
+                CompactNumericTextField(
                     value = fields.day,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(2)
+                    onValueChange = { filtered ->
                         onFieldsChange(fields.copy(day = filtered))
                         if (filtered.length == 2 && fields.day.length < 2) {
                             monthFocus.requestFocus()
                         }
                     },
-                    modifier = Modifier.weight(1f),
-                    label = { Text("DD") },
-                    placeholder = { Text("DD") },
-                    singleLine = true,
+                    label = "DD",
+                    placeholder = "DD",
+                    maxLength = 2,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next
-                    ),
+                    imeAction = ImeAction.Next,
                     keyboardActions = KeyboardActions(
                         onNext = { monthFocus.requestFocus() }
-                    )
+                    ),
+                    modifier = Modifier.weight(1f)
                 )
 
                 Text(
@@ -413,29 +420,25 @@ private fun DateInputCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                CompactNumericTextField(
                     value = fields.month,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(2)
+                    onValueChange = { filtered ->
                         onFieldsChange(fields.copy(month = filtered))
                         if (filtered.length == 2 && fields.month.length < 2) {
                             yearFocus.requestFocus()
                         }
                     },
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(monthFocus),
-                    label = { Text("MM") },
-                    placeholder = { Text("MM") },
-                    singleLine = true,
+                    label = "MM",
+                    placeholder = "MM",
+                    maxLength = 2,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next
-                    ),
+                    imeAction = ImeAction.Next,
                     keyboardActions = KeyboardActions(
                         onNext = { yearFocus.requestFocus() }
-                    )
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(monthFocus)
                 )
 
                 Text(
@@ -444,26 +447,22 @@ private fun DateInputCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                CompactNumericTextField(
                     value = fields.year,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(4)
+                    onValueChange = { filtered ->
                         onFieldsChange(fields.copy(year = filtered))
                     },
-                    modifier = Modifier
-                        .weight(1.45f)
-                        .focusRequester(yearFocus),
-                    label = { Text("YYYY") },
-                    placeholder = { Text("YYYY") },
-                    singleLine = true,
+                    label = "YYYY",
+                    placeholder = "YYYY",
+                    maxLength = 4,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
+                    imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(
                         onDone = { focusManager.clearFocus() }
-                    )
+                    ),
+                    modifier = Modifier
+                        .weight(1.45f)
+                        .focusRequester(yearFocus)
                 )
 
                 FilledTonalIconButton(onClick = onCalendarClick) {
@@ -477,7 +476,7 @@ private fun DateInputCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(18.dp),
+                    .height(16.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 when (parseResult) {
@@ -526,13 +525,13 @@ private fun DurationInputCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .height(28.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -555,6 +554,7 @@ private fun DurationInputCard(
                 if (!fields.isBlank()) {
                     TextButton(
                         onClick = onClearClick,
+                        modifier = Modifier.height(28.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                     ) {
                         Text("Clear")
@@ -567,75 +567,63 @@ private fun DurationInputCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
+                CompactNumericTextField(
                     value = fields.years,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(4)
+                    onValueChange = { filtered ->
                         onFieldsChange(fields.copy(years = filtered))
                     },
-                    modifier = Modifier.weight(1f),
-                    label = { Text("Years") },
-                    placeholder = { Text("0") },
-                    singleLine = true,
+                    label = "Years",
+                    placeholder = "0",
+                    maxLength = 4,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next
-                    ),
+                    imeAction = ImeAction.Next,
                     keyboardActions = KeyboardActions(
                         onNext = { monthsFocus.requestFocus() }
-                    )
+                    ),
+                    modifier = Modifier.weight(1f)
                 )
 
-                OutlinedTextField(
+                CompactNumericTextField(
                     value = fields.months,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(4)
+                    onValueChange = { filtered ->
                         onFieldsChange(fields.copy(months = filtered))
                     },
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(monthsFocus),
-                    label = { Text("Months") },
-                    placeholder = { Text("0") },
-                    singleLine = true,
+                    label = "Months",
+                    placeholder = "0",
+                    maxLength = 4,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Next
-                    ),
+                    imeAction = ImeAction.Next,
                     keyboardActions = KeyboardActions(
                         onNext = { daysFocus.requestFocus() }
-                    )
-                )
-
-                OutlinedTextField(
-                    value = fields.days,
-                    onValueChange = { raw ->
-                        val filtered = raw.filter { it.isDigit() }.take(5)
-                        onFieldsChange(fields.copy(days = filtered))
-                    },
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .focusRequester(daysFocus),
-                    label = { Text("Days") },
-                    placeholder = { Text("0") },
-                    singleLine = true,
+                        .focusRequester(monthsFocus)
+                )
+
+                CompactNumericTextField(
+                    value = fields.days,
+                    onValueChange = { filtered ->
+                        onFieldsChange(fields.copy(days = filtered))
+                    },
+                    label = "Days",
+                    placeholder = "0",
+                    maxLength = 5,
                     isError = isError,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
+                    imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(
                         onDone = { focusManager.clearFocus() }
-                    )
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(daysFocus)
                 )
             }
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(18.dp),
+                    .height(16.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 when {
@@ -869,6 +857,129 @@ private fun BreakdownRow(
             color = MaterialTheme.colorScheme.onPrimaryContainer
         )
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactNumericTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    maxLength: Int,
+    isError: Boolean,
+    imeAction: ImeAction,
+    keyboardActions: KeyboardActions,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val latestValue by rememberUpdatedState(value)
+    var textFieldValue by remember {
+        mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+    }
+    var isFocused by remember { mutableStateOf(false) }
+    var pendingSelectAll by remember { mutableStateOf(false) }
+
+    val currentValue = if (textFieldValue.text == value) {
+        textFieldValue
+    } else {
+        TextFieldValue(text = value, selection = TextRange(value.length))
+    }
+
+    LaunchedEffect(value) {
+        if (textFieldValue.text != value) {
+            textFieldValue = TextFieldValue(text = value, selection = TextRange(value.length))
+        }
+    }
+
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    if (latestValue.isNotEmpty()) {
+                        pendingSelectAll = true
+                    }
+                }
+                is PressInteraction.Release -> {
+                    if (latestValue.isNotEmpty()) {
+                        textFieldValue = TextFieldValue(
+                            text = latestValue,
+                            selection = TextRange(0, latestValue.length)
+                        )
+                    }
+                }
+                is PressInteraction.Cancel -> {
+                    pendingSelectAll = false
+                }
+            }
+        }
+    }
+
+    BasicTextField(
+        value = currentValue,
+        onValueChange = { newValue ->
+            if (newValue.text == currentValue.text) {
+                if (pendingSelectAll && currentValue.text.isNotEmpty()) {
+                    pendingSelectAll = false
+                    textFieldValue = newValue.copy(
+                        selection = TextRange(0, currentValue.text.length)
+                    )
+                } else {
+                    textFieldValue = newValue
+                }
+            } else {
+                pendingSelectAll = false
+                val filtered = newValue.text.filter { it.isDigit() }.take(maxLength)
+                val newSelection = if (filtered == newValue.text) {
+                    newValue.selection
+                } else {
+                    TextRange(filtered.length)
+                }
+                textFieldValue = TextFieldValue(text = filtered, selection = newSelection)
+                onValueChange(filtered)
+            }
+        },
+        modifier = modifier.onFocusChanged { focusState ->
+            if (!isFocused && focusState.isFocused) {
+                isFocused = true
+                if (latestValue.isNotEmpty()) {
+                    pendingSelectAll = true
+                    textFieldValue = TextFieldValue(
+                        text = latestValue,
+                        selection = TextRange(0, latestValue.length)
+                    )
+                }
+            } else if (isFocused && !focusState.isFocused) {
+                isFocused = false
+                pendingSelectAll = false
+            }
+        },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurface
+        ),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number,
+            imeAction = imeAction
+        ),
+        keyboardActions = keyboardActions,
+        interactionSource = interactionSource,
+        decorationBox = { innerTextField ->
+            OutlinedTextFieldDefaults.DecorationBox(
+                value = currentValue.text,
+                innerTextField = innerTextField,
+                enabled = true,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                isError = isError,
+                label = { Text(label) },
+                placeholder = { Text(placeholder) },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+            )
+        }
+    )
 }
 
 private fun pluralize(count: Long, singular: String, plural: String): String =
