@@ -95,12 +95,17 @@ Top bar renders `CenterAlignedTopAppBar("Dates Diff")` followed by a `SingleChoi
 ## 5. Working Tree & Release Status
 
 - **Committed Baseline:** `v1.2.0` (`versionCode 3`) on `main` synced with `origin/main`, including redesigned adaptive launcher icon (`ic_launcher_monochrome` + gradient dual-calendar/diff badge), compact auto-selecting input cards, `Date Diff` and `Add to Date` tabs, 17 JUnit 4 unit tests, updated `README.md`, `releases/DatesDiff-v1.2.0.apk`, `PROJECT_STATE.md`, `AGENTS.md`, and `CLAUDE.md`.
+- **GitHub Release & About:** Published latest release `v1.2.0` (`https://github.com/imranmahsud/Age-Diff-Calc/releases/tag/v1.2.0`) with `DatesDiff-v1.2.0.apk` attached, and populated repository description and topics (`android`, `apk`, `date-calculator`, `date-difference`, `jetpack-compose`, `kotlin`, `material3`).
 - **Archived Releases:** `releases/DatesDiff-v1.0.0.apk` and `releases/DatesDiff-v1.1.0.apk` remain in `releases/`.
 
 ---
 
 ## 6. Change Log
 
+- **2026-12-26 — Published GitHub Release `v1.2.0` & populated repository About metadata**
+  - Updated `imranmahsud/Age-Diff-Calc` description and topics via `gh repo edit`.
+  - Created latest GitHub Release `v1.2.0` (`https://github.com/imranmahsud/Age-Diff-Calc/releases/tag/v1.2.0`) with `DatesDiff-v1.2.0.apk` attached and fetched tag `v1.2.0`.
+  - Files touched: `PROJECT_STATE.md`.
 - **2026-12-26 — Released `v1.2.0` (`versionCode 3`) with new adaptive launcher icon & release APK**
   - Redesigned `ic_launcher_background.xml` and `ic_launcher_foreground.xml` with layered dual-calendar cards, gradients, and a bidirectional diff badge; added `ic_launcher_monochrome.xml` and wired it in `ic_launcher.xml` / `ic_launcher_round.xml`.
   - Bumped `versionCode` to `3` and `versionName` to `"1.2.0"` in `app/build.gradle.kts`, verified `.\gradlew.bat testDebugUnitTest assembleDebug` (`BUILD SUCCESSFUL`), copied `releases/DatesDiff-v1.2.0.apk`, updated `README.md`, and committed/pushed to `origin/main`.
